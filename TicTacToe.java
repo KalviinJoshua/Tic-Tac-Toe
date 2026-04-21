@@ -24,6 +24,13 @@ public class TicTacToe {
         // UC3
         int slot = getUserSlot();
         System.out.println("Slot entered: " + slot);
+
+        // UC4
+        int row = getRowFromSlot(slot);
+        int col = getColFromSlot(slot);
+
+        System.out.println("Row: " + row);
+        System.out.println("Column: " + col);
     }
 
     // UC1: Initialize board
@@ -82,5 +89,15 @@ public class TicTacToe {
         int slot = sc.nextInt();
 
         return slot;
+    }
+
+    // UC4: Convert slot → row
+    static int getRowFromSlot(int slot) {
+        return (slot - 1) / 3;
+    }
+
+    // UC4: Convert slot → column
+    static int getColFromSlot(int slot) {
+        return (slot - 1) % 3;
     }
 }
