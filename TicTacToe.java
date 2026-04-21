@@ -3,113 +3,153 @@ import java.util.Scanner;
 
 public class TicTacToe {
 
-    // UC1: Board
     static char[][] board = new char[3][3];
 
-    // UC2: Game state
     static boolean isHumanTurn;
     static char humanSymbol;
     static char computerSymbol;
 
+    static Scanner sc = new Scanner(System.in);
+    static Random rand = new Random();
+
     public static void main(String[] args) {
 
-        // UC1
         initializeBoard();
-        printBoard();
-
-        // UC2
         tossAndAssignSymbols();
-        displayTossResult();
 
-        // UC3
-        int slot = getUserSlot();
-        System.out.println("Slot entered: " + slot);
+        while (true) {
 
-        // UC4
-        int row = getRowFromSlot(slot);
-        int col = getColFromSlot(slot);
+            printBoard();
 
-        System.out.println("Row: " + row);
-        System.out.println("Column: " + col);
+            if (isHumanTurn) {
+                System.out.println("\nYour turn");
+                int slot = getUserSlot();
+                int row = getRowFromSlot(slot);
+                int col = getColFromSlot(slot);
 
-        // UC5
-        boolean valid = isValidMove(row, col);
-        System.out.println("Valid move: " + valid);
-    }
+                if (isValidMove(row, col)) {
+                    board[row][col] = humanSymbol;
+                    isHumanTurn = false;
+                } else {
+                    System.out.println("Invalid move, try again.");
+                }
 
-    // UC1: Initialize board
-    static void initializeBoard() {
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 3; col++) {
-                board[row][col] = '-';
+            } else {
+                System.out.println("\nComputer's turn");
+
+                int row, col;
+                do {
+                    int slot = rand.nextInt(9) + 1;
+                    row = getRowFromSlot(slot);
+                    col = getColFromSlot(slot);
+                } while (!isValidMove(row, col));
+
+                board[row][col] = computerSymbol;
+                isHumanTurn = true;
+            }
+
+            // Check win
+            if (checkWin(humanSymbol)) {
+                printBoard();
+                System.out.println("\nYou win!");
+                break;
+            }
+
+            if (checkWin(computerSymbol)) {
+                printBoard();
+                System.out.println("\nComputer wins!");
+                break;
+            }
+
+            // Check draw
+            if (isBoardFull()) {
+                printBoard();
+                System.out.println("\nIt's a draw!");
+                break;
             }
         }
     }
 
-    // UC1: Print board
+    // UC1
+    static void initializeBoard() {
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                board[i][j] = '-';
+    }
+
     static void printBoard() {
         System.out.println("\nBoard:");
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 3; col++) {
-                System.out.print(board[row][col] + " ");
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                System.out.print(board[i][j] + " ");
             }
             System.out.println();
         }
     }
 
-    // UC2: Toss logic
+    // UC2
     static void tossAndAssignSymbols() {
-        Random rand = new Random();
-        int toss = rand.nextInt(2);
-
-        if (toss == 0) {
+        if (rand.nextInt(2) == 0) {
             isHumanTurn = true;
             humanSymbol = 'X';
             computerSymbol = 'O';
+            System.out.println("You start first (X)");
         } else {
             isHumanTurn = false;
             humanSymbol = 'O';
             computerSymbol = 'X';
+            System.out.println("Computer starts first (X)");
         }
     }
 
-    // UC2: Display toss result
-    static void displayTossResult() {
-        if (isHumanTurn) {
-            System.out.println("\nHuman starts first");
-        } else {
-            System.out.println("\nComputer starts first");
-        }
-
-        System.out.println("Human Symbol: " + humanSymbol);
-        System.out.println("Computer Symbol: " + computerSymbol);
-    }
-
-    // UC3: Get user slot
+    // UC3
     static int getUserSlot() {
-        Scanner sc = new Scanner(System.in);
-
-        System.out.print("\nEnter slot number (1-9): ");
-        int slot = sc.nextInt();
-
-        return slot;
+        System.out.print("Enter slot (1-9): ");
+        return sc.nextInt();
     }
 
-    // UC4: Convert slot → row
+    // UC4
     static int getRowFromSlot(int slot) {
         return (slot - 1) / 3;
     }
 
-    // UC4: Convert slot → column
     static int getColFromSlot(int slot) {
         return (slot - 1) % 3;
     }
 
-    // UC5: Validate move
+    // UC5
     static boolean isValidMove(int row, int col) {
-        if (row < 0 || row > 2 || col < 0 || col > 2) {
-            return false;
+        return row >= 0 && row < 3 &&
+               col >= 0 && col < 3 &&
+               board[row][col] == '-';
+    }
+
+    // Win check
+    static boolean checkWin(char symbol) {
+
+        for (int i = 0; i < 3; i++) {
+            if (board[i][0] == symbol && board[i][1] == symbol && board[i][2] == symbol)
+                return true;
+
+            if (board[0][i] == symbol && board[1][i] == symbol && board[2][i] == symbol)
+                return true;
         }
-        return board[row][col] == '-';
+
+        if (board[0][0] == symbol && board[1][1] == symbol && board[2][2] == symbol)
+            return true;
+
+        if (board[0][2] == symbol && board[1][1] == symbol && board[2][0] == symbol)
+            return true;
+
+        return false;
+    }
+
+    // Draw check
+    static boolean isBoardFull() {
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                if (board[i][j] == '-')
+                    return false;
+        return true;
     }
 }
