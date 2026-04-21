@@ -31,6 +31,10 @@ public class TicTacToe {
 
         System.out.println("Row: " + row);
         System.out.println("Column: " + col);
+
+        // UC5
+        boolean valid = isValidMove(row, col);
+        System.out.println("Valid move: " + valid);
     }
 
     // UC1: Initialize board
@@ -99,5 +103,13 @@ public class TicTacToe {
     // UC4: Convert slot → column
     static int getColFromSlot(int slot) {
         return (slot - 1) % 3;
+    }
+
+    // UC5: Validate move
+    static boolean isValidMove(int row, int col) {
+        if (row < 0 || row > 2 || col < 0 || col > 2) {
+            return false;
+        }
+        return board[row][col] == '-';
     }
 }
